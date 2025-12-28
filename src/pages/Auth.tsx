@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Bird, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const authSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -66,7 +67,10 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center gradient-sky p-4">
+    <div className="min-h-screen flex items-center justify-center gradient-sky p-4 relative">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md animate-scale-in">
         <div className="flex flex-col items-center mb-8">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl gradient-hero shadow-elevated mb-4">
