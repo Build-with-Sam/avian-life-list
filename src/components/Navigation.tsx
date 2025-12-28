@@ -1,14 +1,15 @@
+import { useState } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
+import { Bird, PenLine, List, Star, Map, LogOut, Menu, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { Bird, PlusCircle, List, Sparkles, Map, LogOut, Menu, X } from "lucide-react";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const navItems = [
-  { to: "/enter", label: "Enter Sightings", icon: PlusCircle },
+  { to: "/enter", label: "Enter Sightings", icon: PenLine },
   { to: "/all", label: "All Sightings", icon: List },
-  { to: "/unique", label: "Unique Sightings", icon: Sparkles },
+  { to: "/unique", label: "Unique Sightings", icon: Star },
   { to: "/map", label: "Map View", icon: Map },
 ];
 
@@ -59,7 +60,8 @@ export function Navigation() {
           </div>
 
           {/* User Actions */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-2">
+            <ThemeToggle />
             <span className="text-sm text-muted-foreground">
               {user?.email}
             </span>
@@ -70,16 +72,19 @@ export function Navigation() {
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 rounded-lg hover:bg-accent transition-colors"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? (
-              <X className="h-6 w-6 text-foreground" />
-            ) : (
-              <Menu className="h-6 w-6 text-foreground" />
-            )}
-          </button>
+          <div className="flex md:hidden items-center gap-2">
+            <ThemeToggle />
+            <button
+              className="p-2 rounded-lg hover:bg-accent transition-colors"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-6 w-6 text-foreground" />
+              ) : (
+                <Menu className="h-6 w-6 text-foreground" />
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}
