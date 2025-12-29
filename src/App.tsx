@@ -12,6 +12,7 @@ import EnterSightings from "./pages/EnterSightings";
 import AllSightings from "./pages/AllSightings";
 import UniqueSightings from "./pages/UniqueSightings";
 import MapView from "./pages/MapView";
+import Locations from "./pages/Locations";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -61,6 +62,11 @@ const App = () => (
               <Route path="/map" element={
                 <ProtectedRoute>
                   <MapView />
+                </ProtectedRoute>
+              } />
+              <Route path="/locations" element={
+                <ProtectedRoute>
+                  <Locations />
                 </ProtectedRoute>
               } />
               <Route path="*" element={<NotFound />} />
