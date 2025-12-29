@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Layout } from "@/components/Layout";
@@ -8,33 +7,61 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { MapPin, Calendar, Bird, FileText, Globe2 } from "lucide-react";
 import { z } from "zod";
+import { Link } from "react-router-dom";
 
 const sightingSchema = z.object({
   commonName: z.string().min(1, "Common name is required").max(200, "Common name is too long"),
   scientificName: z.string().max(200, "Scientific name is too long").optional(),
   dateSeen: z.string().min(1, "Date is required"),
-  location: z.string().max(500, "Location is too long").optional(),
+  locationId: z.string().min(1, "Location is required"),
   latitude: z.number().min(-90).max(90, "Latitude must be between -90 and 90"),
   longitude: z.number().min(-180).max(180, "Longitude must be between -180 and 180"),
   comments: z.string().max(2000, "Comments are too long").optional(),
 });
 
+interface Location {
+  id: string;
+  name: string;
+}
+
 export default function EnterSightings() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [locations, setLocations] = useState<Location[]>([]);
   const [formData, setFormData] = useState({
     commonName: "",
     scientificName: "",
     dateSeen: new Date().toISOString().split("T")[0],
-    location: "",
+    locationId: "",
     latitude: "",
     longitude: "",
     comments: "",
   });
+
+  useEffect(() => {
+    fetchLocations();
+  }, []);
+
+  const fetchLocations = async () => {
+    const { data, error } = await supabase
+      .from("locations")
+      .select("id, name")
+      .order("name", { ascending: true });
+
+    if (!error && data) {
+      setLocations(data);
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -52,7 +79,7 @@ export default function EnterSightings() {
           }));
           toast.success("Location detected!");
         },
-        (error) => {
+        () => {
           toast.error("Could not get your location. Please enter manually.");
         }
       );
@@ -68,7 +95,7 @@ export default function EnterSightings() {
       commonName: formData.commonName.trim(),
       scientificName: formData.scientificName.trim() || undefined,
       dateSeen: formData.dateSeen,
-      location: formData.location.trim() || undefined,
+      locationId: formData.locationId,
       latitude: parseFloat(formData.latitude),
       longitude: parseFloat(formData.longitude),
       comments: formData.comments.trim() || undefined,
@@ -87,7 +114,7 @@ export default function EnterSightings() {
         common_name: formData.commonName.trim(),
         scientific_name: formData.scientificName.trim() || null,
         date_seen: formData.dateSeen,
-        location: formData.location.trim() || null,
+        location_id: formData.locationId,
         latitude: parseFloat(formData.latitude),
         longitude: parseFloat(formData.longitude),
         comments: formData.comments.trim() || null,
@@ -100,7 +127,7 @@ export default function EnterSightings() {
         commonName: "",
         scientificName: "",
         dateSeen: new Date().toISOString().split("T")[0],
-        location: "",
+        locationId: "",
         latitude: "",
         longitude: "",
         comments: "",
@@ -185,17 +212,34 @@ export default function EnterSightings() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="location" className="flex items-center gap-2">
+                  <Label htmlFor="locationId" className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
-                    Location
+                    Location *
                   </Label>
-                  <Input
-                    id="location"
-                    name="location"
-                    placeholder="e.g., Central Park, NYC"
-                    value={formData.location}
-                    onChange={handleChange}
-                  />
+                  <Select
+                    value={formData.locationId}
+                    onValueChange={(value) => setFormData((prev) => ({ ...prev, locationId: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a location" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {locations.length === 0 ? (
+                        <div className="px-2 py-4 text-sm text-muted-foreground text-center">
+                          No locations yet.{" "}
+                          <Link to="/locations" className="text-forest underline">
+                            Create one
+                          </Link>
+                        </div>
+                      ) : (
+                        locations.map((location) => (
+                          <SelectItem key={location.id} value={location.id}>
+                            {location.name}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 

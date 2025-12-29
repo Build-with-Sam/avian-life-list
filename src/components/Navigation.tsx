@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { Bird, PenLine, List, Star, Map, LogOut, Menu, X } from "lucide-react";
+import { Bird, PenLine, List, Star, Map, LogOut, Menu, X, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,6 +11,7 @@ const navItems = [
   { to: "/all", label: "All Sightings", icon: List },
   { to: "/unique", label: "Unique Sightings", icon: Star },
   { to: "/map", label: "Map View", icon: Map },
+  { to: "/locations", label: "Locations", icon: MapPin },
 ];
 
 export function Navigation() {

@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      locations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sightings: {
         Row: {
           comments: string | null
@@ -23,6 +47,7 @@ export type Database = {
           id: string
           latitude: number
           location: string | null
+          location_id: string | null
           longitude: number
           scientific_name: string | null
           updated_at: string
@@ -36,6 +61,7 @@ export type Database = {
           id?: string
           latitude: number
           location?: string | null
+          location_id?: string | null
           longitude: number
           scientific_name?: string | null
           updated_at?: string
@@ -49,12 +75,21 @@ export type Database = {
           id?: string
           latitude?: number
           location?: string | null
+          location_id?: string | null
           longitude?: number
           scientific_name?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sightings_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
